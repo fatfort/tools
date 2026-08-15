@@ -1,0 +1,7 @@
+node_modules/
+*.log
+.claude/
+
+# The local editing convention leaves timestamped snapshots beside edited
+# files; public/ is served wholesale so they must not land there either.
+*.bak.*

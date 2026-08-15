@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tools — FatFort</title>
+<meta name="description" content="Small, free web tools from FatFort: Calc, a set of mathematical calculators, and Draw, an infinite-canvas whiteboard with video annotation.">
+<link rel="canonical" href="https://tools.fatfort.com/">
+<meta name="theme-color" content="#1a1d23">
+<link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FatFort">
+<meta property="og:title" content="Tools — FatFort">
+<meta property="og:description" content="Small, free web tools from FatFort.">
+<meta property="og:url" content="https://tools.fatfort.com/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Tools — FatFort">
+<meta name="twitter:description" content="Small, free web tools from FatFort.">
+
+<style>
+  :root{
+    /* One token set, shared with fatfort.com and agents.fatfort.com so the
+       estate reads as one family. Change a colour here, not at a use site. */
+    --bg:#1a1d23; --surface:#22262e; --surface-2:#2a2f38;
+    --line:#333a45; --line-soft:#2a303a;
+    --ink:#e9edf2; --muted:#9aa6b2; --dim:#6f7a87;
+    --accent:#e8833a; --accent-soft:rgba(232,131,58,.14);
+    --r-sm:6px; --r-md:10px; --r-lg:14px;
+    --fast:120ms; --base:200ms; --ease:cubic-bezier(.4,0,.2,1);
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.65 var(--sans);
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:64px 24px 80px}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  /* ---------- masthead ---------- */
+  .mast{display:flex;align-items:center;gap:14px;margin-bottom:36px}
+  .mast img{width:48px;height:48px;display:block}
+  .mast .name{font-size:20px;font-weight:600;letter-spacing:-.01em}
+  .mast .name a{color:var(--ink)}
+  .mast .name a:hover{color:var(--accent);text-decoration:none}
+  .mast .sub{color:var(--dim);font-size:13px;margin-top:1px}
+
+  h1{
+    font-size:clamp(26px,4.4vw,34px);line-height:1.25;font-weight:600;
+    letter-spacing:-.02em;margin:0 0 16px;max-width:20ch;
+  }
+  .lede{color:var(--muted);font-size:17px;margin:0 0 12px;max-width:62ch}
+
+  /* ---------- section furniture ---------- */
+  section{margin-top:56px}
+  .cap{
+    color:var(--dim);font-size:11px;font-weight:600;letter-spacing:.12em;
+    text-transform:uppercase;margin:0 0 18px;
+    display:flex;align-items:center;gap:12px;
+  }
+  .cap::after{content:"";flex:1;height:1px;background:var(--line-soft)}
+
+  /* ---------- tool cards ---------- */
+  .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .card{
+    position:relative;display:flex;flex-direction:column;
+    background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--r-lg);padding:20px;
+    transition:border-color var(--base) var(--ease),
+               background var(--base) var(--ease),
+               transform var(--base) var(--ease);
+  }
+  .card:not(.soon):hover{border-color:var(--accent);background:var(--surface-2);transform:translateY(-2px)}
+  .card .ico{color:var(--accent);width:24px;height:24px;margin-bottom:14px}
+  .card h2{font-size:17px;font-weight:600;margin:0 0 6px;letter-spacing:-.01em;
+           display:flex;align-items:center;gap:9px}
+  .card p{color:var(--muted);font-size:14px;line-height:1.6;margin:0 0 16px;flex:1}
+  /* The whole card is the link: the ::after overlay makes it clickable without
+     nesting anything inside an anchor. Same trick as fatfort.com. */
+  .card .go{
+    color:var(--ink);font-size:13px;font-weight:500;
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .card .go::after{content:"";position:absolute;inset:0;border-radius:inherit}
+  .card:hover .go{color:var(--accent)}
+  .card .go svg{width:14px;height:14px;opacity:.7}
+  .card .go:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+  /* A card with nothing behind it yet is dimmed and unclickable rather than a
+     dead link — the same honesty rule as status:'soon' in the agents registry
+     and the unlit TT cell on fatfort.com. It becomes a link when it ships,
+     and not one minute before. Draw used this until it went live on 15 Aug
+     2026; kept unused for whatever gets added next. */
+  .card.soon{opacity:.55}
+  .card.soon .ico{color:var(--dim)}
+  .tag{
+    font:600 10px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;
+    color:var(--dim);border:1px solid var(--line);border-radius:var(--r-sm);
+    padding:4px 7px;
+  }
+  .card.soon .where{color:var(--dim);font-size:13px;font-weight:500}
+
+  .note{color:var(--dim);font-size:13px;line-height:1.7;margin:18px 0 0;max-width:68ch}
+
+  footer{
+    margin-top:56px;padding-top:20px;border-top:1px solid var(--line-soft);
+    color:var(--dim);font-size:13px;
+    display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  }
+
+  @media (max-width:760px){
+    .wrap{padding:44px 20px 64px}
+    .cards{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important}
+  }
+</style>
+</head>
+<body>
+<!-- Icon sprite: only the symbols this page uses, inlined from
+     fatfort.com's static/icons.svg so the use-references below resolve
+     currentColor in every browser (external-file use does not, reliably).
+     That file is the source of truth — re-inline from it if it changes. -->
+<svg style="display:none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><symbol id="i-calc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="4.5" y="2.5" width="15" height="19" rx="2.5"/>
+  <path d="M8 6.8h8"/>
+  <circle cx="8.6" cy="11.6" r="1.05" fill="currentColor" stroke="none"/>
+  <circle cx="12" cy="11.6" r="1.05" fill="currentColor" stroke="none"/>
+  <circle cx="15.4" cy="11.6" r="1.05" fill="currentColor" stroke="none"/>
+  <circle cx="8.6" cy="15.8" r="1.05" fill="currentColor" stroke="none"/>
+  <circle cx="12" cy="15.8" r="1.05" fill="currentColor" stroke="none"/>
+  <circle cx="15.4" cy="15.8" r="1.05" fill="currentColor" stroke="none"/>
+</symbol><symbol id="i-draw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M17.4 2.7a2.05 2.05 0 0 1 2.9 2.9L9.7 16.2l-3.9 1 1-3.9Z"/>
+  <path d="M14.8 5.3 18.8 9.3"/>
+  <path d="M4 20.6c2.6 0 3.4-1.9 6-1.9s3.4 1.9 6 1.9"/>
+</symbol><symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M13.5 4.5h6v6"/>
+  <path d="M19.5 4.5 12 12"/>
+  <path d="M17 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h5"/>
+</symbol></svg>
+
+<div class="wrap">
+
+  <header class="mast">
+    <img src="/static/favicon.svg" alt="" width="48" height="48">
+    <div>
+      <div class="name"><a href="https://fatfort.com">FatFort</a> — Tools</div>
+      <div class="sub">Sydney, Australia</div>
+    </div>
+  </header>
+
+  <h1>Small tools, free to use.</h1>
+  <p class="lede">
+    Utilities that are useful on their own and need no account. They are
+    separate from <a href="https://agents.fatfort.com">Agents</a>, which is a
+    private workspace: these are instruments you pick up, not agents acting on
+    your behalf.
+    <!-- Keep this factual. A tool gets a card once it exists, not before. -->
+  </p>
+
+  <section>
+    <div class="cap">Available</div>
+    <div class="cards">
+
+      <article class="card">
+        <svg class="ico" aria-hidden="true"><use href="#i-calc"></use></svg>
+        <h2>Calc</h2>
+        <p>Twenty-four mathematical calculators — number theory, sequences and
+           combinatorics, statistics, base and unit conversion, algebra and
+           linear algebra.</p>
+        <a class="go" href="https://calc.fatfort.com">calc.fatfort.com
+          <svg aria-hidden="true"><use href="#i-external"></use></svg>
+        </a>
+      </article>
+
+      <article class="card">
+        <svg class="ico" aria-hidden="true"><use href="#i-draw"></use></svg>
+        <h2>Draw</h2>
+        <p>An infinite-canvas whiteboard: pen, shapes, text and laser pointer,
+           with YouTube video anchored to the canvas so you can annotate footage
+           together. Share a link and your team draws on it with you, live.</p>
+        <a class="go" href="https://draw.fatfort.com">draw.fatfort.com
+          <svg aria-hidden="true"><use href="#i-external"></use></svg>
+        </a>
+      </article>
+
+    </div>
+    <p class="note">
+      Calc needs no account. Draw does, to create a canvas — email
+      <a href="mailto:support@fatfort.com">support@fatfort.com</a> for access.
+      Anyone you share a canvas link with can join it without one.
+    </p>
+  </section>
+
+  <footer>
+    <span>&copy; FatFort</span>
+    <span>General enquiries: <a href="mailto:hello@fatfort.com">hello@fatfort.com</a></span>
+  </footer>
+
+</div>
+
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"CollectionPage",
+  "name":"Tools — FatFort",
+  "url":"https://tools.fatfort.com/",
+  "description":"Small, free web tools from FatFort.",
+  "isPartOf":{"@type":"Organization","name":"FatFort","url":"https://fatfort.com/"},
+  "hasPart":[
+    {"@type":"WebApplication","name":"Calc","url":"https://calc.fatfort.com","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"AUD"}},
+    {"@type":"WebApplication","name":"Draw","url":"https://draw.fatfort.com","applicationCategory":"DesignApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"AUD"}}
+  ]
+}
+</script>
+</body>
+</html>
