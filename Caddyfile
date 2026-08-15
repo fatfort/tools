@@ -1,14 +1,13 @@
 # Internal static server for tools.fatfort.com.
 #
-# TLS, HSTS and compression are all handled by the shared edge (infra-caddy-1),
+# TLS, HSTS and compression are all handled by the shared edge proxy,
 # which reverse_proxies to this container over infra_web. This one only has to
 # hand back files on plain HTTP inside the docker network.
 #
-# Why a container at all, rather than bind-mounting /home/liminf/tools into the
-# shared Caddy and file_serving it there: adding a volume to infra-caddy-1 means
-# RECREATING it, and that container also fronts tutorsfirst.com.au and
-# arcade.express. A separate container keeps the shared edge to a graceful
-# reload. Same reasoning as calc serving its own frontend.
+# Why a container at all, rather than bind-mounting this directory into the
+# shared Caddy and file_serving it there: adding a volume to the shared edge
+# proxy means RECREATING it, which interrupts every site it fronts. A separate
+# container keeps the shared edge to a graceful reload. Same reasoning as calc serving its own frontend.
 :80 {
 	# The docroot is served wholesale, so every file in it is public. The local
 	# editing convention leaves index.html.bak.<epoch> snapshots and .claude/

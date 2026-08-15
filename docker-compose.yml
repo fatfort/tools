@@ -1,12 +1,12 @@
 # tools.fatfort.com — the index that makes Calc and Draw findable.
 #
 # A static one-pager, so this is just caddy:2-alpine over a read-only mount.
-# That image is already on this box (infra-caddy-1 uses it), so this pulls
+# That image is already present on the host, so this pulls
 # nothing new.
 #
 # It is a separate container rather than a bind mount into the shared
-# infra-caddy-1 on purpose: adding a volume there would require recreating the
-# container that also fronts tutorsfirst.com.au and arcade.express. This way the
+# the shared edge proxy on purpose: adding a volume there would require recreating it,
+# shared edge proxy, interrupting every site it fronts. This way the
 # shared edge only ever gets a graceful `caddy reload`.
 services:
   tools:
@@ -14,8 +14,8 @@ services:
     container_name: tools
     restart: unless-stopped
 
-    # uid 1000 on this box is `linuxuser` (tutorsfirst's private store), so use
-    # liminf (1002) — same reasoning as agents and calc. Everything is mounted
+    # uid 1000 on the host belongs to another service, so use a dedicated
+    # unprivileged uid — same reasoning as the other services here. Everything is mounted
     # read-only and Caddy binds :80 inside the container, which needs no
     # privilege on Linux for a non-reserved port in a container namespace.
     user: "1002:1002"
